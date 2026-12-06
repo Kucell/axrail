@@ -121,3 +121,26 @@ test("readback only assesses execution_uncertain transactions", async () => {
   assert.equal(result.outcome, "unresolved");
   assert.equal(called, false);
 });
+
+for (const [name, shape] of [
+  ["null", () => null],
+  ["undefined", () => undefined],
+  ["array", () => []],
+  ["numeric reference", (evidence: TransactionReadbackEvidence) => ({ ...evidence, evidenceRef: 42 })],
+  ["numeric timestamp", (evidence: TransactionReadbackEvidence) => ({ ...evidence, observedAt: 2040 })],
+  ["unsupported observation", (evidence: TransactionReadbackEvidence) => ({ ...evidence, observation: "ack" })],
+] as const) {
+  test(`readback settles malformed resolved evidence: ${name}`, async () => {
+    const { transaction, evidence, getAttempts } = await uncertainFixture();
+    const before = structuredClone(transaction);
+    const result = await assessUncertainTransaction(transaction, {
+      providerId: "hmi-provider",
+      async readback() { return shape(evidence) as unknown as TransactionReadbackEvidence; },
+    });
+    assert.equal(result.outcome, "unresolved");
+    assert.equal(result.evidence, undefined);
+    assert.equal(result.retrySafe, false);
+    assert.deepEqual(transaction, before);
+    assert.equal(getAttempts(), 1);
+  });
+}

@@ -28,6 +28,26 @@ export interface TransactionReadbackAssessment {
   readonly retrySafe: false;
 }
 
+/** Decode external runtime values, even when the provider has a static type. */
+function decodeReadbackEvidence(value: unknown): TransactionReadbackEvidence | undefined {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return undefined;
+  }
+  const { transactionId, changeSetDigest, providerId, observedAt, observation, evidenceRef } =
+    value as Record<string, unknown>;
+  if (
+    typeof transactionId !== "string" ||
+    typeof changeSetDigest !== "string" ||
+    typeof providerId !== "string" ||
+    typeof observedAt !== "string" ||
+    typeof evidenceRef !== "string" ||
+    (observation !== "effect_present" && observation !== "effect_absent" && observation !== "unknown")
+  ) {
+    return undefined;
+  }
+  return { transactionId, changeSetDigest, providerId, observedAt, observation, evidenceRef };
+}
+
 /**
  * Read-only assessment for an uncertain transaction. Does not update the
  * transaction state, apply, commit, rollback, or retry. Caller must configure
@@ -51,11 +71,15 @@ export async function assessUncertainTransaction(
     return unresolved("Read-back provider is not bound to this transaction");
   }
 
-  let evidence: TransactionReadbackEvidence;
+  let evidence: TransactionReadbackEvidence | undefined;
   try {
-    evidence = await provider.readback(transaction);
+    evidence = decodeReadbackEvidence(await provider.readback(transaction));
   } catch {
     return unresolved("Read-back unavailable; original execution outcome remains uncertain");
+  }
+
+  if (evidence === undefined) {
+    return unresolved("Read-back evidence has an invalid shape");
   }
 
   const digest = await digestChangeSet(transaction.changeSet);
@@ -63,7 +87,7 @@ export async function assessUncertainTransaction(
     evidence.transactionId !== transaction.id ||
     evidence.changeSetDigest !== digest ||
     evidence.providerId !== provider.providerId ||
-    !evidence.evidenceRef?.trim()
+    !evidence.evidenceRef.trim()
   ) {
     return unresolved("Read-back evidence identity, digest or reference mismatch");
   }
