@@ -10,6 +10,7 @@ Axrail separates Agent intent from governed execution. Durable engineering chang
 - [Interaction SDK Core + Plugin Architecture](interaction-sdk-plugin-architecture.md) — headless product-facing interaction core with typed, reversible plugins above Harness governance.
 - [Model Registry and Runtime Model Selection](model-registry-runtime-selection.md) — explicit model registration, per-turn switching, capabilities and provenance while Harness stays model-agnostic.
 - [RFC-0010 Interactive Selection Context](../../rfcs/0010-interactive-selection-context/README.md) — vendor-neutral selection snapshot and HMI scoped-editing boundary.
+- [RFC-0016 工程产物生成与验证](../../rfcs/0016-engineering-artifact-generation/README.md) — 提案。通过可编辑的 HMI 工程验证草案、预览、审批和回读，再评估离线焊接仿真。
 - [RFC-0015 决策智能与工业 Agent 评估体系](../../rfcs/0015-decision-intelligence-evaluation/README.md) — 设计候选：Jev/System One 辅助分类、风险初筛、路由和可重复评估；不授予执行权限。
 - [RFC-0014 跨语言工业 AI 治理契约与受限设备 Go 运行时](../../rfcs/0014-constrained-device-go-runtime/README.md) — 待评审：统一可移植治理协议、HMI/焊接仿真/工业终端三场景、Go 只读参考 Runner、Rust/Go 同负载选型 PoC、G0—G5 验收与跨语言一致性；尚未实现 Go/Rust SDK。
 
@@ -74,6 +75,7 @@ For durable L2/L3 engineering mutations, the roadmap direction is to make Change
 14. [RFC-0014 Portable Industrial Governance Contract + Constrained Go Runtime](../../rfcs/0014-constrained-device-go-runtime/README.md) — proposal only; cross-language conformance, three scenario validation and Rust/Go constrained-runtime selection PoC, with separate implementation gates.
 
 15. [RFC-0015 Decision Intelligence & Industrial Agent Evaluation](../../rfcs/0015-decision-intelligence-evaluation/README.md) — proposed advisory decision providers, deterministic safety boundaries, and HMI/welding/edge evaluation gates.
+16. [RFC-0016 Engineering Artifact Generation and Verification](../../rfcs/0016-engineering-artifact-generation/README.md) — proposed host-validated drafts, preview evidence and editable project round trips.
 
 ## Current architecture workstream
 
