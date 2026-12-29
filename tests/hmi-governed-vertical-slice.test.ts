@@ -14,7 +14,7 @@ import {
  * Mock-only acceptance fixture for the HMI path. Selection and preview are
  * application-owned and intentionally do not constitute transaction approval.
  */
-for (const decision of ["approved", "rejected"] as const) {
+for (const decision of ["approved", "rejected", "cancelled", "expired"] as const) {
   test(`mock HMI selection, preview and governed transaction: ${decision}`, async () => {
     const selection = hmiComponentSelection({
       selectionId: "sel-1",
@@ -145,7 +145,9 @@ for (const decision of ["approved", "rejected"] as const) {
       assert.equal(result.state, "rejected");
       assert.equal(result.error?.code, "approval_denied");
       assert.equal(effectCount, 0);
-      assert.equal(steps.includes("apply"), false);
+      for (const step of ["apply", "verify", "commit"]) {
+        assert.equal(steps.includes(step), false);
+      }
     }
 
     const events = await collectEvents(harness.events, { correlationId: "hmi-beta-fixture" });
