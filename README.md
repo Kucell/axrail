@@ -258,23 +258,11 @@ The v0.1 CLI is intentionally read-only/diagnostic; it does not provide a privil
 
 ## Current priorities
 
-The v0.1 runtime/release foundation and first npm bootstrap publication are complete. Current engineering priority is now:
+See the [current roadmap](docs/roadmap.md) for the release baseline, evidence and acceptance criteria.
 
-```text
-Architecture Convergence
-  ↓
-Transactional Mutation
-  ↓
-Real HMI Adapter validation
-  ↓
-Engineering Runtime
-  ↓
-Second Adapter validation
-  ↓
-v0.2 stabilization
-```
-
-RC1 operational closeout continues in parallel: configure stage-only Trusted Publishers and finalize the exact `v0.1.0-rc.1` GitHub tag/prerelease from provenance commit `e4758656c20f6cb90b05eb3429c79010667a2f7d`. The one-time bootstrap npm credential is temporarily retained by maintainer decision and is not the intended mechanism for subsequent releases.
+- Complete [beta verification](https://github.com/Kucell/axrail/issues/31) and [prerelease publishing hardening](https://github.com/Kucell/axrail/issues/27). The published integration baseline is still `0.2.0-alpha.1`.
+- Validate one real HMI edit when the product integration contract is available. Current HMI regression tests use a mock adapter.
+- Evaluate engineering artifact generation with HMI first and offline welding simulation second. These are proposals for review.
 
 ## License
 

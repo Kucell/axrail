@@ -1,5 +1,7 @@
 # Axrail v0.1 — Runtime Integration Roadmap
 
+> Historical v0.1 plan. See the [current roadmap](roadmap.md) for release and integration status.
+
 The first foundation milestone (governed tools, transactions, adapters, events, model providers, and MCP SDK transport) is complete.
 
 The next phase turns the packages into a cohesive embeddable harness while preserving package independence.

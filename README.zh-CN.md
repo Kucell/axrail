@@ -257,23 +257,11 @@ v0.1 CLI 刻意保持只读/诊断用途；它不提供绕过受治理工业副�
 
 ## 当前优先事项
 
-v0.1 Runtime/Release 基础以及首次 npm bootstrap publication 已完成。当前工程主线为：
+[查看最新路线图](docs/roadmap.md)，包括版本基线、验证证据与验收条件。
 
-```text
-Architecture Convergence
-  ↓
-Transactional Mutation
-  ↓
-Real HMI Adapter validation
-  ↓
-Engineering Runtime
-  ↓
-Second Adapter validation
-  ↓
-v0.2 stabilization
-```
-
-RC1 运维收口并行进行：为后续发布配置 stage-only Trusted Publisher，并从精确 provenance commit `e4758656c20f6cb90b05eb3429c79010667a2f7d` finalize `v0.1.0-rc.1` GitHub tag/prerelease。一次性 bootstrap npm credential 按维护者当前决定暂时保留，但不作为后续常规发布机制。
+- 完成 [beta 验收](https://github.com/Kucell/axrail/issues/31)和[预发布流程加固](https://github.com/Kucell/axrail/issues/27)。当前已发布的接入基线仍为 `0.2.0-alpha.1`。
+- 现有 HMI 回归测试使用模拟适配器。待产品侧登记接入契约后，验证一次真实 HMI 工程编辑。
+- 工程产物生成与验证列为候选方向，建议先验证 HMI，再验证离线焊接仿真。
 
 ## License
 

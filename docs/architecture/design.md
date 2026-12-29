@@ -599,20 +599,11 @@ Use a real AI-native HMI Adapter to drive final decisions around:
 
 ## 17. Updated roadmap
 
-The previous feature-first roadmap is superseded by an execution-protocol-first roadmap.
+The [delivery roadmap](../roadmap.md) tracks current status, evidence and acceptance criteria. The phases below describe technical dependencies. Beta verification can use an explicitly labelled mock under [#31](https://github.com/Kucell/axrail/issues/31). Real product validation remains a separate milestone.
 
 ### Phase 0 — RC1 closeout
 
-```text
-npm RC1 publication              ✓
-provenance                       ✓
-public package graph             ✓
-GitHub prerelease                pending
-Trusted Publisher migration      pending
-bootstrap token                  temporarily retained by maintainer decision
-```
-
-The bootstrap token is not a normal future release mechanism. Subsequent publishing should still migrate to OIDC Trusted Publishing.
+Track historical RC1 work under [#18](https://github.com/Kucell/axrail/issues/18). The current 17-package prerelease path has a separate [publishing hardening issue](https://github.com/Kucell/axrail/issues/27).
 
 ### Phase 1 — Architecture Convergence
 
@@ -641,7 +632,9 @@ Goals:
 - formalize preview/apply/verify/commit/rollback semantics;
 - retain explicit uncertainty for effects that cannot be proven absent.
 
-Potential deliverables:
+The [alpha integration baseline](https://github.com/Kucell/axrail/releases/tag/v0.2.0-alpha.1) includes provider-bound `HarnessRuntime.executeChangeSet()`. Later preview and recovery changes on main require separate release verification.
+
+Scope:
 
 ```text
 Harness high-level ChangeSet API
@@ -653,7 +646,7 @@ end-to-end governance tests
 
 ### Phase 3 — Real HMI Adapter
 
-Use a real AI-native HMI integration to validate the generic contracts.
+Product integration is waiting for the target module, API contract and [selection design input](../integrations/ai-native-hmi/product-selection-design-input.md). Use a real AI-native HMI integration to validate the generic contracts.
 
 Target vertical slice:
 
@@ -702,7 +695,7 @@ legacy HMI/SCADA
 PLC engineering integration
 ```
 
-The goal is protocol validation, not Adapter count.
+Offline welding simulation is the proposed second domain for Text-to-Artifact evaluation. Validate domain evidence independently and keep solver logic outside the Harness.
 
 ### Phase 6 — v0.2 stabilization
 
