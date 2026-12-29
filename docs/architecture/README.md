@@ -77,16 +77,11 @@ For durable L2/L3 engineering mutations, the roadmap direction is to make Change
 
 ## Current architecture workstream
 
-The v0.1 foundation is implemented and published. Architecture work now prioritizes convergence and real integration rather than adding broad speculative infrastructure.
+The [current roadmap](../roadmap.md) tracks delivery and acceptance. [Design §17](design.md#17-updated-roadmap) retains the architectural dependencies.
 
-Recommended order:
-
-1. **Architecture Convergence** — keep Harness/AdapterHost as the real composition model; keep `@axrail/core` experimental; align RFCs and docs.
-2. **Transactional Mutation** — connect governed Tool/change proposals to ChangeSet + Transaction through a high-level Harness path.
-3. **HMI interaction readiness + Real HMI Adapter** — standardize explicit Selection Context/scoped editing first, then validate executor selection, preview, Validation, Policy, Approval, commit/rollback and Context semantics with a real AI-native HMI integration.
-4. **Engineering Runtime** — add Context Assembly, engineering Skills, durable EventStore providers and recovery/resume semantics after the mutation path is proven.
-5. **Second Adapter validation** — use a substantially different engineering integration to ensure the protocol is not HMI-specific.
-6. **v0.2 stabilization** — freeze the next Adapter, transactional mutation, Context and Harness high-level execution contracts.
+1. Complete beta verification and release preparation on the existing HarnessRuntime + AdapterHost baseline.
+2. In parallel, obtain the product integration contract and validate a real HMI edit. Keep mock evidence separate.
+3. Use the results to refine recovery and evaluate a second domain before stabilizing further cross-domain contracts.
 
 Deferred until the execution protocol matures:
 
