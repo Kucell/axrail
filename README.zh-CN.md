@@ -8,6 +8,8 @@ Axrail 是一套开源 Harness 基础设施，用于让 AI Agent 以受治理的
 
 > Axrail 在模型意图与工程系统实际副作用之间建立一条受治理的执行边界。
 
+[架构图与接入模式](docs/architecture/agent-runtime.md) · [v0.2 至 v1.0 路线图](docs/roadmap.md) · [RFC-0017 提案](rfcs/0017-agent-runtime/README.md)
+
 ## 运行环境支持
 
 Axrail v0.1 面向 **Node.js 20 或更高版本**，并且是 **纯 ESM（ESM-only）**。公共包提供 ESM `import` 入口；CommonJS `require()` 不属于 v0.1 的支持范围。

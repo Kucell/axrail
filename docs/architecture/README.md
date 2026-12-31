@@ -4,6 +4,8 @@ Axrail separates Agent intent from governed execution. Durable engineering chang
 
 ## Documents
 
+- [Agent 架构图与接入模式](agent-runtime.md) · [版本路线](../roadmap.md) — current execution path and proposed extensions.
+
 - [Architecture and Design](design.md) — current implemented composition model, execution boundaries, package architecture, Adapter/MCP/HMI boundaries, Transactional Mutation direction, and updated roadmap.
 - [RFC-0009 Transactional Mutation Pipeline](../../rfcs/0009-transactional-mutation/README.md) — convergence path from governed Tool intent to ChangeSet + Transaction execution.
 - [Interactive Selection and Scoped HMI Editing](interactive-selection-scoped-editing.md) — product-owned canvas interaction with explicit Axrail Selection Context and governed scoped editing.
@@ -11,6 +13,7 @@ Axrail separates Agent intent from governed execution. Durable engineering chang
 - [Model Registry and Runtime Model Selection](model-registry-runtime-selection.md) — explicit model registration, per-turn switching, capabilities and provenance while Harness stays model-agnostic.
 - [RFC-0010 Interactive Selection Context](../../rfcs/0010-interactive-selection-context/README.md) — vendor-neutral selection snapshot and HMI scoped-editing boundary.
 - [RFC-0016 工程产物生成与验证](../../rfcs/0016-engineering-artifact-generation/README.md) — 提案。通过可编辑的 HMI 工程验证草案、预览、审批和回读，再评估离线焊接仿真。
+- [RFC-0017 可恢复的工程 Agent 与运行时接入](../../rfcs/0017-agent-runtime/README.md) — 提案。上下文预算、规划修复、持久化恢复及外部运行时的权限边界。
 - [RFC-0015 决策智能与工业 Agent 评估体系](../../rfcs/0015-decision-intelligence-evaluation/README.md) — 设计候选：Jev/System One 辅助分类、风险初筛、路由和可重复评估；不授予执行权限。
 - [RFC-0014 跨语言工业 AI 治理契约与受限设备 Go 运行时](../../rfcs/0014-constrained-device-go-runtime/README.md) — 待评审：统一可移植治理协议、HMI/焊接仿真/工业终端三场景、Go 只读参考 Runner、Rust/Go 同负载选型 PoC、G0—G5 验收与跨语言一致性；尚未实现 Go/Rust SDK。
 
@@ -76,6 +79,7 @@ For durable L2/L3 engineering mutations, the roadmap direction is to make Change
 
 15. [RFC-0015 Decision Intelligence & Industrial Agent Evaluation](../../rfcs/0015-decision-intelligence-evaluation/README.md) — proposed advisory decision providers, deterministic safety boundaries, and HMI/welding/edge evaluation gates.
 16. [RFC-0016 Engineering Artifact Generation and Verification](../../rfcs/0016-engineering-artifact-generation/README.md) — proposed host-validated drafts, preview evidence and editable project round trips.
+17. [RFC-0017 Recoverable engineering agents and runtime integration](../../rfcs/0017-agent-runtime/README.md) — proposed context budgets, bounded repair, recovery and runtime isolation.
 
 ## Current architecture workstream
 
