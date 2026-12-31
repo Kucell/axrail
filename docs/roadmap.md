@@ -9,15 +9,15 @@
 | 范围 | 已有证据 | 仍需区分 |
 | --- | --- | --- |
 | 已发布 [v0.2.0-alpha.1](https://github.com/Kucell/axrail/releases/tag/v0.2.0-alpha.1) | 17 个 npm 包，`next`，Node.js ≥22.13。提供模型接入、选区上下文和绑定执行方的 `executeChangeSet()` | 产品接入固定精确版本。下列主分支改动未随此版本发布 |
-| 主分支 [b3900ffa](https://github.com/Kucell/axrail/commit/b3900ffa707d78dcda687fbeefac5648635be937) · 11 月 17 日 | [CI](https://github.com/Kucell/axrail/actions/runs/44078214685) 的 Node 22/24/26 检查通过。Node 22 通过 215/215 项测试，行、分支、函数覆盖率依次为 98.38%、95.17%、98.01% | [#32](https://github.com/Kucell/axrail/pull/32) 拒绝空白执行方标识。[#33](https://github.com/Kucell/axrail/pull/33) 和 [#34](https://github.com/Kucell/axrail/pull/34) 用模拟 HMI 验证审批拒绝、工程版本冲突时零写入 |
+| 历史基线 [b3900ffa](https://github.com/Kucell/axrail/commit/b3900ffa707d78dcda687fbeefac5648635be937) · 11 月 17 日 | [CI](https://github.com/Kucell/axrail/actions/runs/44078214685) 的 Node 22/24/26 检查通过。Node 22 通过 215/215 项测试，行、分支、函数覆盖率依次为 98.38%、95.17%、98.01% | [#32](https://github.com/Kucell/axrail/pull/32) 拒绝空白执行方标识。[#33](https://github.com/Kucell/axrail/pull/33) 和 [#34](https://github.com/Kucell/axrail/pull/34) 用模拟 HMI 验证审批拒绝、工程版本冲突时零写入 |
 | 主分支的可选保护和回读 | [#35](https://github.com/Kucell/axrail/pull/35) 支持校验预览摘要。[#36](https://github.com/Kucell/axrail/pull/36) 可显式启用不确定状态。[#37](https://github.com/Kucell/axrail/pull/37) 支持只读核对 | 宿主保存可信预览摘要。只读回查保持 `retrySafe: false`，跨进程恢复仍待验证 |
-| 草稿 [#38](https://github.com/Kucell/axrail/pull/38) · 12 月 6 日 | [dae049ee 的 CI](https://github.com/Kucell/axrail/actions/runs/47622526168) 通过，Node 22 为 221/221。新增 6 个异常回读测试 | 异常回读应得到 `unresolved`，保留原事务状态且不触发新操作。尚未合并 |
+| 合并 [#39](https://github.com/Kucell/axrail/pull/39) 和 [#38](https://github.com/Kucell/axrail/pull/38) 后的主线 [639808f0](https://github.com/Kucell/axrail/commit/639808f02bd562169c12f889ed734219fa1eec1d) | [主线 CI](https://github.com/Kucell/axrail/actions/runs/52481903867) 在 Node 22/24/26 通过，Node 22 为 221/221。新增 6 个异常回读测试 | 异常回读为 `unresolved`，保留原事务状态且不触发新操作。未发布 |
 
 ## P0 · 三条可以并行推进的工作
 
 | 工作 | 下一步 | 完成依据 |
 | --- | --- | --- |
-| Beta 验收 [#31](https://github.com/Kucell/axrail/issues/31) | 复核 #38 的异常输入及无重复执行断言。明确 Interaction SDK 多轮续接、上下文有效期、模型选择与不稳定接口 | 在同一候选提交核对跨执行方隔离、审批撤销和超时、审计写入失败、回读和恢复。记录失败用例与脱敏证据，明确标记模拟或真实适配器 |
+| Beta 验收 [#31](https://github.com/Kucell/axrail/issues/31) | [验收草稿 #41](https://github.com/Kucell/axrail/pull/41) 补充多轮隔离及模拟 HMI 取消、过期回归。仍须核验批准后撤权和外部审批无响应时的处理 | 在同一候选提交核对跨执行方隔离、审批撤销和超时、审计写入失败、回读和恢复。记录失败用例与脱敏证据，明确标记模拟或真实适配器 |
 | 发布准备 [#27](https://github.com/Kucell/axrail/issues/27) | 核验 17 包 Trusted Publishing，移除常规发布路径对长期 npm 令牌的依赖，记录 GitHub 发布权限取舍 | 发布前核对精确提交、版本、升级说明、变更记录及演练。发布后核对 17 包版本、来源证明、`next` 和 Git 标签指向。历史 RC1 事项另见 [#18](https://github.com/Kucell/axrail/issues/18) |
 | 真实 HMI 接入（阶段 3） | 等待产品侧登记目标仓库与模块、API/SDK 或扩展接口，并完成[选区设计输入](integrations/ai-native-hmi/product-selection-design-input.zh-CN.md) | 先只读检查，再在设计环境验证一项 L2 组件变更，记录预览、审批、提交、回读和一次失败恢复。公开仓仅保留脱敏证据 |
 
@@ -38,7 +38,7 @@
 
 | 候选阶段 | 交付目标 | 进入下一步需要的证据 |
 | --- | --- | --- |
-| v0.3 · 工程产物生成与验证 | 拟议 RFC-0016（尚未提交）。定义模型草案、领域 Schema、组件目录、增量修改、验证结果与现有 Artifact / ChangeSet 的映射 | 先开议题并公开评审。以温度趋势图案例比较有效草案、无效绑定、越界修改与重复请求。模型无审批权限 |
+| v0.3 · 工程产物生成与验证 | [RFC-0016](../rfcs/0016-engineering-artifact-generation/README.md) 已提交评审。定义模型草案、领域 Schema、组件目录、增量修改、验证结果与现有 Artifact / ChangeSet 的映射 | 在 [#40](https://github.com/Kucell/axrail/issues/40) 讨论。以温度趋势图案例比较有效草案、无效绑定、越界修改与重复请求。模型无审批权限 |
 | v0.4 · 第二领域验证 | 用离线焊接仿真检验相同接口能否表达场景、路径、参数、单位和仿真任务。保留领域引擎与 Job/Attempt 的职责 | 记录模型及引擎版本、输入、轨迹、运动学、碰撞、节拍和失败证据。视频只用于展示。验证失败或证据缺失时不得宣称通过 |
 | v0.5+ · 跨领域组合研究 | 仅在两类适配器都能独立验收后，评估跨领域编排、自动回归与多模型协作 | 验证权限隔离、部分失败、幂等、恢复与审计可追溯性。各领域保留独立执行权 |
 
