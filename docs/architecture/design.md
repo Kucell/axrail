@@ -599,6 +599,8 @@ Use a real AI-native HMI Adapter to drive final decisions around:
 
 ## 17. Updated roadmap
 
+The [version roadmap](../roadmap.md) maps v0.2 through v1.0 to evidence gates. The phase numbers below describe workstreams. See the [architecture diagrams](agent-runtime.md) for the current path and the proposed planning, recovery, runtime integration and multi-agent boundaries. [RFC-0017](../../rfcs/0017-agent-runtime/README.md) leaves the current Beta criteria unchanged.
+
 The [delivery roadmap](../roadmap.md) tracks current status, evidence and acceptance criteria. The phases below describe technical dependencies. Beta verification can use an explicitly labelled mock under [#31](https://github.com/Kucell/axrail/issues/31). Real product validation remains a separate milestone.
 
 ### Phase 0 — RC1 closeout
