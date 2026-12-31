@@ -36,6 +36,8 @@ export function createTransactionPolicyEvaluator(
 }
 
 export interface TransactionApprovalBridgeOptions {
+  /** Return the host's existing grant signal, including any prior revocation. */
+  readonly revocationSignal?: (requestId: string, digest: string) => AbortSignal;
   readonly requiredApprovers?: readonly ApprovalRequirement[];
   readonly requestId?: (transaction: TransactionRecord) => string;
 }
@@ -91,8 +93,14 @@ export function createTransactionApprovalProvider(
       } as const;
 
       const decision = await service.request(request);
+      const approved = isApprovalGranted(request, decision);
+      if (approved && options.revocationSignal) {
+        const revocationSignal = options.revocationSignal(request.id, changeSetDigest);
+        if (!(revocationSignal instanceof AbortSignal)) return { approved: false };
+        return { approved, revocationSignal, evidenceDigest: decision.evidenceDigest };
+      }
       return {
-        approved: isApprovalGranted(request, decision),
+        approved,
         evidenceDigest: decision.evidenceDigest,
       };
     },
