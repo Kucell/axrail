@@ -91,6 +91,8 @@ export interface TransactionPolicyEvaluator {
 }
 
 export interface TransactionApprovalResult {
+  /** Local, one-way revocation handle. Never serialized in a transaction record. */
+  readonly revocationSignal?: AbortSignal;
   readonly approved: boolean;
   readonly evidenceDigest?: string;
 }

@@ -17,15 +17,23 @@ export class ApprovalError extends Error {
 }
 
 export interface ApprovalServiceOptions {
+  /** Optional local deadline in ms. Expiration does not cancel the remote provider. */
+  readonly timeoutMs?: number;
   readonly provider: ApprovalProvider;
   readonly now?: () => string;
 }
 
 export class ApprovalService {
+  private readonly timeoutMs?: number;
   private readonly provider: ApprovalProvider;
   private readonly now: () => string;
 
   constructor(options: ApprovalServiceOptions) {
+    const timeout = options.timeoutMs;
+    if (timeout !== undefined && (!Number.isSafeInteger(timeout) || timeout < 1 || timeout > 2_147_483_647)) {
+      throw new ApprovalError("invalid_timeout", "Approval timeout must be an integer in [1, 2147483647]");
+    }
+    this.timeoutMs = timeout;
     this.provider = options.provider;
     this.now = options.now ?? (() => new Date().toISOString());
   }
@@ -44,13 +52,35 @@ export class ApprovalService {
     }
 
     let decision: ApprovalDecision;
+    const timeout = this.timeoutMs;
+    const started = performance.now();
+    let timer: ReturnType<typeof setTimeout> | undefined;
     try {
-      decision = await this.provider.requestApproval(request);
+      if (timeout === undefined) {
+        decision = await this.provider.requestApproval(request);
+      } else {
+        const deadline = new Promise<undefined>((resolve) => {
+          timer = setTimeout(() => resolve(undefined), timeout);
+        });
+        const result = await Promise.race([this.provider.requestApproval(request), deadline]);
+        if (result === undefined || performance.now() - started >= timeout) {
+          return {
+            requestId: request.id,
+            decision: "expired",
+            decidedAt: this.now(),
+            reason: "Approval provider exceeded the local deadline",
+            evidenceDigest: request.evidenceDigest,
+          };
+        }
+        decision = result;
+      }
     } catch (error) {
       throw new ApprovalError(
         "provider_unavailable",
         `Approval provider failed: ${error instanceof Error ? error.message : String(error)}`,
       );
+    } finally {
+      if (timer !== undefined) clearTimeout(timer);
     }
 
     if (decision.requestId !== request.id) {
@@ -78,7 +108,8 @@ export class ApprovalService {
       );
     }
 
-    if (request.expiresAt && Date.parse(decision.decidedAt) > Date.parse(request.expiresAt)) {
+    if (request.expiresAt && !(Date.parse(decision.decidedAt) < Date.parse(request.expiresAt) &&
+      Date.parse(this.now()) < Date.parse(request.expiresAt))) {
       return {
         ...decision,
         decision: "expired",
@@ -97,7 +128,7 @@ export function isApprovalGranted(
 ): boolean {
   if (decision.requestId !== request.id) return false;
   if (decision.decision !== "approved") return false;
-  if (request.expiresAt && Date.parse(now) > Date.parse(request.expiresAt)) return false;
+  if (request.expiresAt && !(Date.parse(now) < Date.parse(request.expiresAt))) return false;
   if (request.evidenceDigest && decision.evidenceDigest !== request.evidenceDigest) return false;
   if (!approvalRequirementsSatisfied(request.requiredApprovers, decision)) return false;
   return true;

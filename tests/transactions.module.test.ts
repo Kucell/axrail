@@ -355,3 +355,60 @@ test("Transaction bridges map policy, validation and approval evidence across co
   assert.deepEqual(validationContext.providerIds, ["a", "a", "b"]);
   assert.equal(validationContext.metadata.transactionId, "tx");
 });
+
+test("revocation after approval prevents apply and replay of the same grant", async () => {
+  const grant = new AbortController();
+  const calls: string[] = [];
+  const service = new ApprovalService({
+    provider: new CallbackApprovalProvider(req => ({
+      requestId: req.id, decision: "approved", decidedAt: new Date().toISOString(),
+    })),
+  });
+  const runtime = new TransactionRuntime({
+    executor: executor({ apply: () => { calls.push("apply"); return {}; } }),
+    policy: { evaluate: () => ({ effect: "require_approval" }) },
+    approval: createTransactionApprovalProvider(service, {
+      requestId: () => "grant-1",
+      revocationSignal: (id, digest) => {
+        assert.equal(id, "grant-1");
+        assert.ok(digest);
+        return grant.signal;
+      },
+    }),
+    beforeApply: () => grant.abort(),
+  });
+  for (let i = 0; i < 2; i++) {
+    const result = await runtime.execute(cs("same-grant"));
+    assert.equal(result.state, "rejected");
+    assert.equal(result.error?.code, "approval_denied");
+    assert.ok(result.approvedEvidenceDigest);
+  }
+  assert.deepEqual(calls, []);
+});
+
+test("revocation after apply blocks commit and preserves uncertainty", async () => {
+  const grant = new AbortController();
+  let commits = 0;
+  const result = await new TransactionRuntime({
+    effectFailureMode: "uncertain",
+    executor: executor({ commit: () => { commits++; } }),
+    policy: { evaluate: () => ({ effect: "require_approval" }) },
+    approval: { approve: async tx => ({
+      approved: true, evidenceDigest: await digestChangeSet(tx.changeSet), revocationSignal: grant.signal,
+    }) },
+    beforeCommit: () => grant.abort(),
+  }).execute(cs("late-revocation"));
+  assert.equal(result.state, "execution_uncertain");
+  assert.equal(commits, 0);
+});
+
+test("approval lookup errors terminate before apply", async () => {
+  let count = 0;
+  const result = await new TransactionRuntime({
+    executor: executor({ apply: () => { count++; return {}; } }),
+    policy: { evaluate: () => ({ effect: "require_approval" }) },
+    approval: { approve: () => { throw new Error("offline"); } },
+  }).execute(cs("offline"));
+  assert.equal(result.error?.code, "approval_unavailable");
+  assert.equal(count, 0);
+});

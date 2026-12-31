@@ -91,6 +91,7 @@ interface MutableTransactionRecord {
 export class TransactionHandle {
   private applyResult?: TransactionApplyResult;
   private approvalRequired = false;
+  private revocationSignal?: AbortSignal;
 
   constructor(
     private readonly options: TransactionRuntimeOptions,
@@ -221,7 +222,13 @@ export class TransactionHandle {
       throw new TransactionError("approval_unavailable", "Approval is required but no provider is configured");
     }
 
-    const approval = await this.options.approval.approve(this.snapshot());
+    let approval;
+    try {
+      approval = await this.options.approval.approve(this.snapshot());
+    } catch {
+      await this.fail("approval_unavailable", "Transaction approval provider failed");
+      throw new TransactionError("approval_unavailable", "Transaction approval provider failed");
+    }
     if (!approval.approved) {
       await this.reject("approval_denied", "Transaction approval was denied");
       throw new TransactionError("approval_denied", "Transaction approval was denied");
@@ -232,6 +239,7 @@ export class TransactionHandle {
       throw new TransactionError("approval_evidence_missing", message);
     }
 
+    this.revocationSignal = approval.revocationSignal;
     this.record.approvedEvidenceDigest = approval.evidenceDigest;
     await this.verifyApprovedEvidence();
     await this.transition("approved", { evidenceDigest: approval.evidenceDigest });
@@ -253,6 +261,12 @@ export class TransactionHandle {
     await this.checkConcurrency();
     await this.runAuditCheckpoint("beforeApply", this.options.beforeApply);
     await this.transition("applying");
+
+    // No await between the final local grant check and invoking the executor.
+    if (this.revocationSignal?.aborted) {
+      await this.reject("approval_denied", "Approval revoked before apply");
+      throw new TransactionError("approval_denied", "Approval revoked before apply");
+    }
 
     try {
       this.applyResult = await this.options.executor.apply(this.snapshot());
@@ -293,6 +307,9 @@ export class TransactionHandle {
     await this.runAuditCheckpoint("beforeCommit", this.options.beforeCommit);
 
     try {
+      if (this.revocationSignal?.aborted) {
+        throw new TransactionError("approval_denied", "Approval revoked after apply");
+      }
       await this.options.executor.commit?.(this.snapshot(), this.applyResult ?? {});
       await this.transition("committed");
     } catch (error) {

@@ -156,3 +156,27 @@ test("isApprovalGranted rejects every stale or mismatched approval condition", (
   assert.equal(isApprovalGranted(baseRequest, { ...approved, evidenceDigest: "old" }, "2026-09-17T00:30:00.000Z"), false);
   assert.equal(isApprovalGranted(baseRequest, { ...approved, approver: { id: "u", roles: ["viewer"] } }, "2026-09-17T00:30:00.000Z"), false);
 });
+
+test("approval wait is bounded even if the provider never settles", { timeout: 2000 }, async () => {
+  const provider = new CallbackApprovalProvider(() => new Promise<ApprovalDecision>(() => {}));
+  for (const timeoutMs of [0, 1.5, NaN, 2 ** 31]) {
+    assert.throws(() => new ApprovalService({ provider, timeoutMs }), /timeout/);
+  }
+  const result = await new ApprovalService({ provider, timeoutMs: 10 }).request(request());
+  assert.equal(result.decision, "expired");
+  assert.equal(isApprovalGranted(request(), result), false);
+});
+
+test("provider timestamps cannot extend a locally expired approval", async () => {
+  let now = "2026-09-17T00:00:00Z";
+  const expiresAt = "2026-09-17T00:02:00Z";
+  const service = new ApprovalService({
+    timeoutMs: 1000, now: () => now,
+    provider: new CallbackApprovalProvider(req => {
+      const decidedAt = now;
+      now = expiresAt;
+      return { requestId: req.id, decision: "approved", decidedAt };
+    }),
+  });
+  assert.equal((await service.request(request({ expiresAt }))).decision, "expired");
+});
