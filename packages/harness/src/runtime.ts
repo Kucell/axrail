@@ -45,6 +45,12 @@ import {
 import { HarnessAgent, type HarnessAgentOptions } from "./agent.js";
 
 export interface HarnessRuntimeOptions {
+  /**
+   * Look up the existing grant by approval request ID and ChangeSet digest.
+   * Keep revoked handles revoked and throw if the grant cannot be found.
+   * Applies only to transactions requiring approval, never to direct Tool calls.
+   */
+  readonly transactionRevocationSignal?: (requestId: string, digest: string) => AbortSignal;
   readonly adapterHost?: AdapterHost;
   readonly adapterHostOptions?: AdapterHostOptions;
   readonly eventStore?: EventStore;
@@ -96,6 +102,7 @@ export interface HarnessChangeSetExecutionOptions {
 }
 
 export class HarnessRuntime {
+  private readonly transactionRevocationSignal?: HarnessRuntimeOptions["transactionRevocationSignal"];
   readonly adapters: AdapterHost;
   readonly events: EventStore;
   readonly sessions: SessionService;
@@ -111,6 +118,7 @@ export class HarnessRuntime {
     this.adapters = options.adapterHost ?? new AdapterHost(options.adapterHostOptions);
     this.events = options.eventStore ?? new InMemoryEventStore();
     this.approval = options.approval;
+    this.transactionRevocationSignal = options.transactionRevocationSignal;
     this.environment = options.environment;
     this.auditPolicy = options.auditPolicy ?? "best_effort";
     this.now = options.now ?? (() => new Date().toISOString());
@@ -149,6 +157,7 @@ export class HarnessRuntime {
       ? createTransactionApprovalProvider(this.approval, {
           requiredApprovers: options.requiredApprovers,
           requestId: () => this.nextId("approval"),
+          revocationSignal: this.transactionRevocationSignal,
         })
       : undefined;
 

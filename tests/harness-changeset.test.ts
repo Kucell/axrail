@@ -432,3 +432,53 @@ test("Harness rejects an invalid preview digest rather than silently ignoring it
   );
   assert.equal(applied, false);
 });
+
+test("executeChangeSet rechecks host revocation after approval and rejects a cached decision", async () => {
+  const grant = new AbortController();
+  const draft = changeSet("cached-approval");
+  const digest = await digestChangeSet(draft);
+  const decision = Object.freeze({
+    requestId: "grant-1", decision: "approved" as const,
+    decidedAt: new Date().toISOString(), evidenceDigest: digest,
+  });
+  let lookups = 0;
+  let effects = 0;
+  const harness = new HarnessRuntime({
+    idFactory: prefix => prefix === "approval" ? "grant-1" : prefix,
+    approval: new ApprovalService({ provider: { requestApproval: async () => decision } }),
+    transactionRevocationSignal(id, evidence) {
+      assert.equal(id, decision.requestId);
+      assert.equal(evidence, digest);
+      lookups++;
+      return grant.signal;
+    },
+  });
+  await harness.mountAdapter({
+    id: "test-hmi", version: "1",
+    async capabilities() {
+      return { adapterId: "test-hmi", adapterVersion: "1", capabilities: {} };
+    },
+    policies: () => [{
+      id: "require-review",
+      evaluate: () => ({ effect: "require-approval" as const, reason: "review" }),
+    }],
+  });
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const result = await harness.executeChangeSet(draft, {
+      expectedChangeSetDigest: digest,
+      onEvent(event) {
+        if (event.state === "approved" && attempt === 0) grant.abort();
+      },
+      executor: {
+        id: "test", providerId: "test-hmi", mode: "atomic",
+        apply() { effects++; return {}; },
+        commit() { effects++; },
+      },
+    });
+    assert.equal(result.approvedEvidenceDigest, digest);
+    assert.equal(result.state, "rejected");
+    assert.equal(result.error?.code, "approval_denied");
+  }
+  assert.equal(lookups, 2);
+  assert.equal(effects, 0);
+});
