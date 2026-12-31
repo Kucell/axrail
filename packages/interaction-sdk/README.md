@@ -385,3 +385,24 @@ npm view @axrail/interaction-sdk@0.2.0-alpha.1 version
 ```
 
 Use the exact `0.2.0-alpha.1` version in HMI integration repositories so later prereleases cannot silently change the resolved Axrail baseline.
+
+## Continuing an interaction on the v0.2 development line
+
+Each `send()` builds a new turn. The host should use a fresh session ID (or let
+the runtime allocate one). A session ID is not a transcript-resume token.
+For “change just the curve color”, reload the committed project, resolve the
+current selection and pass the relevant artifact IDs and a minimal summary
+again. Revalidate the revision before writing. Never carry an approval forward.
+
+- The runtime collects scoped Adapter and plugin context per request. Sensitive
+  fragments require explicit opt-in each time. On a provider switch, discard
+  the old selection. A provider mismatch fails before model invocation.
+- Mounted plugins and model registrations outlive a turn. Host code owns
+  transcript retention and must partition its own caches by user and project.
+  The SDK cannot erase data already retained by a plugin or model provider.
+- Selection order is explicit model ID, configured default, then the only
+  registered model. Unknown IDs, ambiguity and unmet required capabilities
+  fail closed. Model identity does not grant execution rights.
+- Treat turn/event payloads, plugin hooks and context serialization as
+  pre-stable. Pin package versions and replay host contract tests on upgrade.
+  Do not persist the prompt envelope as a project format.
