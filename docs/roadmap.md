@@ -1,6 +1,6 @@
 # Axrail Roadmap
 
-更新于 2026-12-29 · [架构与阶段编号](architecture/design.md) · [HMI 接入指南](integrations/ai-native-hmi/README.zh-CN.md) · [v0.1 历史计划](roadmap-v0.1.md)
+更新于 2026-12-31 · [架构与阶段编号](architecture/design.md) · [HMI 接入指南](integrations/ai-native-hmi/README.zh-CN.md) · [v0.1 历史计划](roadmap-v0.1.md)
 
 当前优先完成 **v0.2.0-beta.1 的验证与发布准备**。真实 HMI 接入并行推进。后续版本号用于讨论先后顺序，尚未承诺发布日期或稳定 API。
 
@@ -43,3 +43,16 @@
 | v0.5+ · 跨领域组合研究 | 仅在两类适配器都能独立验收后，评估跨领域编排、自动回归与多模型协作 | 验证权限隔离、部分失败、幂等、恢复与审计可追溯性。各领域保留独立执行权 |
 
 [RFC-0014](../rfcs/0014-constrained-device-go-runtime/README.md) 的受限设备研究和 [RFC-0015](../rfcs/0015-decision-intelligence-evaluation/README.md) 的决策建议与评估仍处于提案阶段，独立评审，不阻塞 beta。Axrail 保持通用执行边界，私有 Schema、渲染器和仿真器由产品维护。
+
+## Agent 运行时扩展 · 提交评审
+
+[RFC-0017](../rfcs/0017-agent-runtime/README.md) · [#43](https://github.com/Kucell/axrail/issues/43)。沿用上述领域路线，以下是配套能力。v0.2 继续验证现有事务和多轮边界，新增能力不作为 Beta 发布条件。
+
+| 阶段 | 交付候选 | 验收条件 |
+|---|---|---|
+| v0.3 · A 上下文 | 逐轮授权、按需读取、预算裁剪与来源追踪 | 合成万变量目录验证必选依赖、选区漂移和敏感数据隔离 |
+| v0.3 · B 规划与修复 | A 通过后，在 RFC-0016 设计案例中验证受限计划和修复 | 错误重复即停止，审批失效或超出范围时零写入 |
+| v0.3 原型 → v0.4 验证 · C 恢复 | 与 A 并行验证持久检查点、单写者及事务回查 | 跨进程中断和双恢复者测试无重复效果，离线第二领域复验 |
+| v0.5+ · D 运行时接入 | A/B/C 通过后，比较原生 Agent 与一个外部建议生成端 | 相同建议的策略结论一致，外部端不能自行写入或审批 |
+
+上述阶段均待评审。每项单独提交实现与回退证据，不改变现有发布身份和真实 HMI 验收边界。
