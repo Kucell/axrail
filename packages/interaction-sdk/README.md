@@ -406,3 +406,20 @@ again. Revalidate the revision before writing. Never carry an approval forward.
 - Treat turn/event payloads, plugin hooks and context serialization as
   pre-stable. Pin package versions and replay host contract tests on upgrade.
   Do not persist the prompt envelope as a project format.
+
+## Experimental draft-only API (RFC-0017 A/B)
+
+Import `experimentalDrafts` from `@axrail/interaction-sdk`. Its `projectContext(scope, rows)` and
+`propose(scope, rows, host)` are explicit opt-ins. They do not change `InteractionRuntime.send`.
+The result is an unapproved map of draft values. No execution handles are provided.
+
+Create a fresh scope per turn, bound to the actor, selection, permissions and revision.
+Filter fields before passing trusted projections. Put visible mandatory dependencies in
+`requiredIds`, and only editable members of that set in `targetIds`. Never infer write
+authority from model responses. The selection still needs verification at preview and commit.
+
+The serialized envelope is capped at 50,000 characters. Use `host.inputBudget` for a
+model-specific limit. Its synchronous measure callback must account for the actual prompt
+format, prior node results, repair feedback, tool overhead and output reserve. The SDK checks
+each estimate before dispatch. Omitting this option only bounds envelope characters and
+call counts. The host must handle model timeouts, raw input validation and durable recovery.

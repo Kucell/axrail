@@ -67,7 +67,11 @@ try {
     },
   );
 
-  const smokeSource = `const packages = ${JSON.stringify(publicImports)};\nfor (const name of packages) {\n  const value = await import(name);\n  if (!value || typeof value !== "object") throw new Error(\`Package import failed: \${name}\`);\n  console.log(\`import ok: \${name}\`);\n}\n`;
+  const smokeSource = `import { experimentalDrafts } from "@axrail/interaction-sdk";
+if (typeof experimentalDrafts.propose !== "function" || typeof experimentalDrafts.projectContext !== "function") {
+  throw new Error("Missing experimental draft exports");
+}
+const packages = ${JSON.stringify(publicImports)};\nfor (const name of packages) {\n  const value = await import(name);\n  if (!value || typeof value !== "object") throw new Error(\`Package import failed: \${name}\`);\n  console.log(\`import ok: \${name}\`);\n}\n`;
   await writeFile(join(consumer, "smoke.mjs"), smokeSource);
   execFileSync(process.execPath, ["smoke.mjs"], { cwd: consumer, stdio: "inherit" });
 
@@ -96,6 +100,8 @@ async function writeTypeConsumer(imports) {
     (specifier, index) => `type Package${index} = typeof import(${JSON.stringify(specifier)});`,
   );
   lines.push(
+    'import { experimentalDrafts } from "@axrail/interaction-sdk";',
+    'export type DraftScope = experimentalDrafts.Scope;',
     "export type AxrailPublicPackageSmoke = [" +
       imports.map((_, index) => `Package${index}`).join(", ") +
       "];",
