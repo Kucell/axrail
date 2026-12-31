@@ -871,6 +871,15 @@ test("InteractionRuntime covers default prompt/context paths and sensitive Adapt
   assert.match(seenSystem, /\"order\":2/);
   assert.deepEqual(events, []);
 
+  const next = await runtime.send({
+    message: "inspect again",
+    providerId: "sensitive-hmi",
+  });
+  assert.equal(next.status, "completed");
+  assert.equal(next.context.fragmentCount, 1);
+  assert.match(seenSystem, /public\.context/);
+  assert.doesNotMatch(seenSystem, /secret\.context|adapter-secret/);
+
   await runtime.unmount("missing-plugin");
 });
 
@@ -1009,4 +1018,92 @@ test("HarnessAgent observational onEvent failures do not change authoritative se
     (await harness.sessions.load("session-observer-failure"))?.status,
     "completed",
   );
+});
+
+test("InteractionRuntime rebuilds selection and project context on each send", async () => {
+  const harness = new HarnessRuntime({ environment: "design" });
+  await harness.adapters.mount(adapter());
+  const inputs: string[] = [];
+  const runtime = new InteractionRuntime({
+    harness,
+    model: {
+      id: "turn-test",
+      async complete(request) {
+        inputs.push(JSON.stringify(request.messages));
+        return { content: "first-response", stopReason: "completed" };
+      },
+    },
+  });
+  const selection = createSelectionContext({
+    selectionId: "sel-first",
+    providerId: "vendor-hmi",
+    source: "hmi.canvas",
+    mode: "single",
+    targets: [{ targetId: "pump-first", targetType: "industrial.hmi.component" }],
+  });
+  const first = await runtime.send({
+    sessionId: "session-first",
+    providerId: "vendor-hmi",
+    message: "first-only",
+    artifactIds: ["project:first"],
+    selection,
+  });
+  assert.equal(first.status, "completed");
+  assert.equal(first.context.fragmentCount, 2);
+  for (const marker of ["first-only", "project:first", "sel-first", "pump-first"]) {
+    assert.ok(inputs[0]?.includes(marker));
+  }
+
+  const second = await runtime.send({
+    sessionId: "session-second",
+    providerId: "vendor-hmi",
+    message: "second-only",
+    artifactIds: ["project:second"],
+  });
+  assert.equal(second.status, "completed");
+  assert.equal(second.context.fragmentCount, 1);
+  assert.equal(inputs.length, 2);
+  assert.match(inputs[1]!, /project:second/);
+  assert.match(inputs[1]!, /second-only/);
+  assert.doesNotMatch(inputs[1]!, /sel-first|pump-first|project:first|first-only|first-response/);
+});
+
+test("InteractionRuntime rejects a stale selection on provider switch and recovers cleanly", async () => {
+  const harness = new HarnessRuntime({ environment: "design" });
+  await harness.adapters.mount(adapter("alpha-hmi"));
+  await harness.adapters.mount(adapter("beta-hmi"));
+  const inputs: string[] = [];
+  const runtime = new InteractionRuntime({
+    harness,
+    model: {
+      id: "switch-test",
+      async complete(request) {
+        inputs.push(JSON.stringify(request.messages));
+        return { content: "ok", stopReason: "completed" };
+      },
+    },
+  });
+  const selection = createSelectionContext({
+    selectionId: "sel-alpha",
+    providerId: "alpha-hmi",
+    source: "canvas",
+    mode: "single",
+    targets: [{ targetId: "pump-alpha", targetType: "component" }],
+  });
+  await runtime.send({ message: "inspect", providerId: "alpha-hmi", selection });
+  assert.match(inputs[0]!, /pump-alpha/);
+  await assert.rejects(
+    runtime.send({ message: "invalid-turn", providerId: "beta-hmi", selection }),
+    /Selection provider mismatch/,
+  );
+  assert.equal(inputs.length, 1);
+  const result = await runtime.send({
+    message: "recover",
+    providerId: "beta-hmi",
+    artifactIds: ["project:beta"],
+  });
+  assert.equal(result.status, "completed");
+  assert.equal(inputs.length, 2);
+  assert.match(inputs[1]!, /project:beta/);
+  assert.doesNotMatch(inputs[1]!, /sel-alpha|pump-alpha|alpha-hmi|invalid-turn/);
 });
