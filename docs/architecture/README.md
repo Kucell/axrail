@@ -4,6 +4,8 @@ Axrail separates Agent intent from governed execution. Durable engineering chang
 
 ## Documents
 
+- [Agent 架构图与接入模式](agent-runtime.md) · [版本路线](../roadmap.md) — current execution path and proposed extensions.
+
 - [Architecture and Design](design.md) — current implemented composition model, execution boundaries, package architecture, Adapter/MCP/HMI boundaries, Transactional Mutation direction, and updated roadmap.
 - [RFC-0009 Transactional Mutation Pipeline](../../rfcs/0009-transactional-mutation/README.md) — convergence path from governed Tool intent to ChangeSet + Transaction execution.
 - [Interactive Selection and Scoped HMI Editing](interactive-selection-scoped-editing.md) — product-owned canvas interaction with explicit Axrail Selection Context and governed scoped editing.

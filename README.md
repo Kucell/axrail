@@ -8,6 +8,8 @@ Axrail is open-source harness infrastructure for AI agents that safely understan
 
 > Axrail puts a governed execution boundary between model intent and engineering side effects.
 
+[Architecture diagrams](docs/architecture/agent-runtime.md) · [v0.2–v1.0 roadmap](docs/roadmap.md) · [RFC-0017 proposal](rfcs/0017-agent-runtime/README.md)
+
 ## Runtime support
 
 Axrail v0.1 targets **Node.js 20 or newer** and is **ESM-only**. Public packages expose ESM `import` entry points; CommonJS `require()` entry points are not part of the v0.1 supported surface.
